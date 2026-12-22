@@ -39,6 +39,8 @@ RUN bundle install && \
 COPY . .
 COPY --from=css-build /css/app/assets/builds/application.css ./app/assets/builds/application.css
 
+RUN chmod +x bin/*
+
 RUN bundle exec bootsnap precompile -j 1 --gemfile app/ lib/ && \
     SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
