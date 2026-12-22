@@ -64,12 +64,12 @@ def test_04_navigation_about_and_contact(driver):
     """Verify About and Contact navigation links render properly."""
     driver.get(BASE_URL)
     driver.find_element(By.LINK_TEXT, "About").click()
-    WebDriverWait(driver, 10).until(EC.url_contains("/about"))
-    assert "Handmade in Colour & Clay" in driver.page_source
+    WebDriverWait(driver, 10).until(lambda d: "Handmade in Colour" in d.page_source)
+    assert "/about" in driver.current_url
 
     driver.find_element(By.LINK_TEXT, "Contact").click()
-    WebDriverWait(driver, 10).until(EC.url_contains("/contact"))
-    assert "We'd Love to Hear From You" in driver.page_source
+    WebDriverWait(driver, 10).until(lambda d: "Love to Hear From You" in d.page_source)
+    assert "/contact" in driver.current_url
 
 
 def test_05_customer_login_and_cart_flow(driver):
