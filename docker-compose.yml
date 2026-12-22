@@ -1,0 +1,96 @@
+services:
+  # Tier 3: Database (PostgreSQL 16)
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    image: shopfront-database:latest
+    container_name: shopfront-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-shopfront_production}
+      POSTGRES_USER: ${POSTGRES_USER:-shopfront}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopfront_secret}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - shopfront-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shopfront} -d ${POSTGRES_DB:-shopfront_production}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Tier 2: Backend API (Ruby on Rails 8.1 API-only + PostgreSQL)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: shopfront-backend:latest
+    container_name: shopfront-backend
+    restart: unless-stopped
+    environment:
+      RAILS_ENV: production
+      PORT: "3001"
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-shopfront_production}
+      DB_USER: ${POSTGRES_USER:-shopfront}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-shopfront_secret}
+      DATABASE_URL: postgres://${POSTGRES_USER:-shopfront}:${POSTGRES_PASSWORD:-shopfront_secret}@database:5432/${POSTGRES_DB:-shopfront_production}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-change_me_to_a_long_random_hex_string_for_production_shopfront_2026}
+      RAILS_LOG_TO_STDOUT: "true"
+    volumes:
+      - backend_uploads:/rails/storage/uploads
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - shopfront-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3001/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Tier 1: Frontend UI (Ruby on Rails 8.1 Web UI — no database, talks to backend API)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: shopfront-frontend:latest
+    container_name: shopfront-frontend
+    restart: unless-stopped
+    environment:
+      RAILS_ENV: production
+      PORT: "3000"
+      BACKEND_API_URL: http://backend:3001
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-change_me_to_a_long_random_hex_string_for_production_shopfront_2026}
+      RAILS_LOG_TO_STDOUT: "true"
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - shopfront-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+
+networks:
+  shopfront-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+    driver: local
+  backend_uploads:
+    driver: local

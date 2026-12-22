@@ -1,0 +1,22 @@
+# PostgreSQL configuration for Shopfront Backend API
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  username: <%= ENV.fetch("DB_USER", "shopfront") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "shopfront_secret") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME", "shopfront_development") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME_TEST", "shopfront_test") %>
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
+  database: <%= ENV.fetch("DB_NAME", "shopfront_production") %>

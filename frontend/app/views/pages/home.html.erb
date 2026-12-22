@@ -1,0 +1,53 @@
+<!-- app/views/home/index.html.erb -->
+<div class="jumbotron-card mb-5">
+
+  <% if current_user&.admin? %>
+    <%# ADMIN HOME VIEW %>
+    <div class="p-5 mb-5 bg-white border border-light-subtle text-center position-relative overflow-hidden" style="background-color: #FBF9F7 !important;">
+      <div class="py-4 mx-auto" style="max-width: 720px;">
+        <span class="eyebrow text-uppercase text-muted d-block mb-3" style="font-size: 0.7rem; letter-spacing: 0.18em;">
+          Administrator Workspace
+        </span>
+
+        <h1 class="display-4 font-serif text-dark fw-normal mb-3">
+          Shopfront Control Center
+        </h1>
+
+        <p class="lead text-secondary mb-4 font-serif italic fs-5 fw-normal" style="line-height: 1.6; font-size: 1.1rem;">
+          Signed in as administrator. Manage store metrics, ceramic product catalogs, inventory alerts, and order fulfillment.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 pt-2">
+          <%= link_to "Go to Admin Panel", admin_root_path, class: "btn btn-dark rounded-0 px-4 py-3 fw-normal text-uppercase", style: "font-size: 0.75rem; letter-spacing: 0.12em;" %>
+          <%= link_to "About Us", about_path, class: "btn btn-outline-dark rounded-0 px-4 py-3 fw-normal text-uppercase", style: "font-size: 0.75rem; letter-spacing: 0.12em;" %>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <%# CUSTOMER & GUEST JUMBOTRON HERO %>
+    <div class="content-card jumbotron-editorial text-center mb-5">
+      <div class="py-4 mx-auto" style="max-width: 680px;">
+        <span class="eyebrow d-block text-uppercase mb-2">
+          Where Handmade Meets Colour & Clay
+        </span>
+
+        <h1 class="jumbotron-title mb-3">
+          Your Claymania
+        </h1>
+
+        <p class="jumbotron-desc mb-4">
+          Discover thoughtfully crafted jewellery, ceramics, and home décor 
+          made to bring colour, character, and joy to your everyday spaces.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+          <%= link_to "Explore Catalog", products_path, class: "btn btn-outline-editorial" %>
+          <%= link_to "Our Story", about_path, class: "btn btn-outline-editorial" %>
+        </div>
+      </div>
+    </div>
+
+  <% end %>
+</div>
+

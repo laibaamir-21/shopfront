@@ -1,0 +1,9 @@
+
+<h1>Add a Product</h1>
+
+<%= render 'form', product: @product %>
+
+<p>
+  <%= link_to "Cancel Edit, Back to Home", products_path, 
+    onclick: "return confirm('Are you sure? Any unsaved changes will be lost.');" %>
+</p>

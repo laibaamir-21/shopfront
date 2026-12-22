@@ -1,0 +1,10 @@
+# Allow cross-origin requests from the frontend service during local development
+Rails.application.config.middleware.insert_before 0, Rack::Cors do
+  allow do
+    origins ENV.fetch("ALLOWED_ORIGINS", "*").split(",").map(&:strip)
+
+    resource "*",
+      headers: :any,
+      methods: [ :get, :post, :put, :patch, :delete, :options, :head ]
+  end
+end

@@ -1,0 +1,38 @@
+<!-- app/views/users/edit.html.erb -->
+<div class="content-card mx-auto" style="max-width: 400px;">
+  <h1 class="product-title mb-4">Your Account</h1>
+
+  <%= form_with model: @user, url: user_path(@user), method: :patch, local: true do |form| %>
+    <% if @user.errors.any? %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :username, class: "form-label" %>
+      <%= form.text_field :username, class: "form-control" %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :email, class: "form-label" %>
+      <%= form.email_field :email, class: "form-control" %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :password, "New Password (leave blank to keep current)", class: "form-label" %>
+      <%= form.password_field :password, class: "form-control" %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :password_confirmation, "Confirm New Password", class: "form-label" %>
+      <%= form.password_field :password_confirmation, class: "form-control" %>
+    </div>
+
+    <%= form.submit "Save Changes", class: "btn btn-outline-editorial" %>
+  <% end %>
+</div>
